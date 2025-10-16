@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OurWebUI – Minimal Chat (Known‑Good)</title>
+  <style>
+    :root{--bg:#0d0f13;--fg:#e6e6e6;--panel:#131720;--border:#2a3242;--you:#61afef;--ai:#c0e298}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    header{padding:20px;max-width:900px;margin:0 auto}
+    h1{margin:0}
+    main{max-width:900px;margin:0 auto;padding:0 20px 24px}
+    #log{background:var(--panel);border:1px solid var(--border);border-radius:12px;min-height:280px;max-height:55vh;overflow:auto;padding:14px;white-space:pre-wrap;font-family:ui-monospace,Consolas,Menlo,monospace}
+    #composer{display:flex;gap:8px;margin-top:12px}
+    #input{flex:1;background:#1b2130;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:10px}
+    button{background:#2a3242;color:#fff;border:1px solid #3a4356;border-radius:8px;padding:10px 14px;cursor:pointer}
+    .msg{margin:.2rem 0}
+    .you .label{color:var(--you);font-weight:600;margin-right:.35rem}
+    .ai .label{color:var(--ai);font-weight:600;margin-right:.35rem}
+    .status{opacity:.9;font-style:italic}
+    .error{color:#ff8a80}
+  </style>
+</head>
+<body>
+  <header><h1>Chat Interface</h1></header>
+  <main>
+    <div id="log" aria-live="polite"></div>
+    <div id="composer">
+      <input id="input" type="text" placeholder="Type your message..." autocomplete="off" />
+      <button id="sendBtn">Send</button>
+    </div>
+  </main>
+  <script>
+    const $ = s => document.querySelector(s);
+    const logEl = $('#log');
+    const inputEl = $('#input');
+    const sendBtn = $('#sendBtn');
+
+    function line(html, cls=""){ const d=document.createElement('div'); d.className='msg '+cls; d.innerHTML=html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
+    function esc(s){ return s.replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    async function sendMessage(){
+      const text=(inputEl.value||'').trim(); if(!text) return;
+      line('<span class="label you">You:</span> <span>'+esc(text)+'</span>', 'you');
+      const ai = line('<span class="label ai">AI:</span> <span class="t"></span>', 'ai').querySelector('.t');
+
+      const body={messages:[{role:'user',content:text}], params:{temperature:0.7, top_p:0.9, max_tokens:256}};
+      let r;
+      try{
+        r = await fetch('/api/chat/sse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(!r.body){ line('No response body from /api/chat/sse','error'); return; }
+      }catch(e){ line('Fetch error: '+esc(String(e)),'error'); return; }
+
+      const reader = r.body.getReader(); const dec=new TextDecoder(); let buf='';
+      while(true){
+        const {value,done} = await reader.read(); if(done) break;
+        buf += dec.decode(value,{stream:true});
+        const frames = buf.split('\n\n'); buf = frames.pop();
+        for(const fr of frames){
+          const t = fr.trim(); if(!t.startsWith('data:')) continue;
+          const payload = t.slice(5).trim();
+          if(payload === '[DONE]'){ buf=''; break; }
+          try{
+            const obj = JSON.parse(payload);
+            ai.textContent += (obj.token||'').replace(/\r?\n/g,'\n');
+          }catch(_){ /* ignore */ }
+        }
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      inputEl.value='';
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } });
+  </script>
+</body>
+</html>

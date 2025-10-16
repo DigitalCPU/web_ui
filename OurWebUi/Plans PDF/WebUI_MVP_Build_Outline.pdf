@@ -1,0 +1,216 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 3135 >>
+stream
+BT
+1 0 0 1 0 0 Tm
+/F1 12 Tf
+1 0 0 1 72 706 Tm
+(WEB UI MVP - BUILD OUTLINE) Tj
+1 0 0 1 72 692 Tm
+() Tj
+1 0 0 1 72 678 Tm
+(Purpose) Tj
+1 0 0 1 72 664 Tm
+(- Create a local Web UI that streams tokens from a local GGUF model \(MythoMax\)) Tj
+1 0 0 1 72 650 Tm
+( via a FastAPI backend.) Tj
+1 0 0 1 72 636 Tm
+(- Keep initial scope small: a working streaming demo with simple UI and clean ) Tj
+1 0 0 1 72 622 Tm
+(upgrade path.) Tj
+1 0 0 1 72 608 Tm
+() Tj
+1 0 0 1 72 594 Tm
+(Environment & Project) Tj
+1 0 0 1 72 580 Tm
+(- OS: Windows 10 \(PowerShell\)) Tj
+1 0 0 1 72 566 Tm
+(- Project root: C:\\Users\\M.Mendoza\\Desktop\\AI\\OurWebUi) Tj
+1 0 0 1 72 552 Tm
+(- Python: 3.11 virtual environment at .venv\\) Tj
+1 0 0 1 72 538 Tm
+(- Run script: scripts\\run_dev.bat \(launches FastAPI on 127.0.0.1:7860\)) Tj
+1 0 0 1 72 524 Tm
+() Tj
+1 0 0 1 72 510 Tm
+(Backend \(FastAPI\)) Tj
+1 0 0 1 72 496 Tm
+(- Endpoints:) Tj
+1 0 0 1 72 482 Tm
+(  - GET /api/health -> returns app version and configured llama server URL) Tj
+1 0 0 1 72 468 Tm
+(  - POST /api/chat/stream -> JSON echo stub for quick checks) Tj
+1 0 0 1 72 454 Tm
+(  - POST /api/chat/sse -> proxies streaming tokens from llama-cpp via SSE) Tj
+1 0 0 1 72 440 Tm
+(  - GET / -> single-page demo \(textarea + Start/Stop stream\)) Tj
+1 0 0 1 72 426 Tm
+(- Streaming method: Server-Sent Events \(SSE\) from backend to browser.) Tj
+1 0 0 1 72 412 Tm
+(- Tokenization: the backend reads /v1/completions stream from llama-cpp and ) Tj
+1 0 0 1 72 398 Tm
+(forwards tokens as {token: "..."}.) Tj
+1 0 0 1 72 384 Tm
+() Tj
+1 0 0 1 72 370 Tm
+(Model Server \(llama-cpp\)) Tj
+1 0 0 1 72 356 Tm
+(- Installed llama-cpp-python==0.3.2 \(prebuilt wheel\) and launched its server.) Tj
+1 0 0 1 72 342 Tm
+(- Command \(CPU example, port 8081\):) Tj
+1 0 0 1 72 328 Tm
+(  python -m llama_cpp.server --model "...\\mythomax-l2-13b.Q4_K_M.gguf" --host ) Tj
+1 0 0 1 72 314 Tm
+(127.0.0.1 --port 8081 --n_ctx 2048 --n_threads 6 --n_gpu_layers 0) Tj
+1 0 0 1 72 300 Tm
+(- REST endpoint used: POST /v1/completions with {prompt, max_tokens, ) Tj
+1 0 0 1 72 286 Tm
+(temperature, top_p, stream:true}.) Tj
+1 0 0 1 72 272 Tm
+() Tj
+1 0 0 1 72 258 Tm
+(Key Fixes & Dependency Notes) Tj
+1 0 0 1 72 244 Tm
+(- Fixes during setup included: starlette, pydantic-core, typing-extensions, ) Tj
+1 0 0 1 72 230 Tm
+(typing-inspection, idna, colorama, annotated-types.) Tj
+1 0 0 1 72 216 Tm
+(- For streaming HTTP: httpx + httpcore + certifi were required in the venv.) Tj
+1 0 0 1 72 202 Tm
+(- llama-cpp server extras: diskcache, jinja2, markupsafe, numpy, sse-) Tj
+1 0 0 1 72 188 Tm
+(starlette, starlette-context, pydantic-settings.) Tj
+1 0 0 1 72 174 Tm
+(- Encoding pitfall: Windows smart dash \(\) in HTML string caused a Unicode ) Tj
+1 0 0 1 72 160 Tm
+(SyntaxError. Solved by replacing with '-' and saving UTF-8.) Tj
+1 0 0 1 72 146 Tm
+() Tj
+1 0 0 1 72 132 Tm
+(Ports & Processes) Tj
+1 0 0 1 72 118 Tm
+(- Backend: 127.0.0.1:7860 \(auto-reload\)) Tj
+1 0 0 1 72 104 Tm
+(- Model server: 127.0.0.1:8081) Tj
+1 0 0 1 72 90 Tm
+(- If a port is busy: use netstat/findstr + taskkill, or pick a new port and ) Tj
+1 0 0 1 72 76 Tm
+(update LLAMA_SERVER in backend.) Tj
+ET
+
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Contents 2 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2213 >>
+stream
+BT
+1 0 0 1 0 0 Tm
+/F1 12 Tf
+1 0 0 1 72 706 Tm
+() Tj
+1 0 0 1 72 692 Tm
+(Verifications We Performed) Tj
+1 0 0 1 72 678 Tm
+(- Health check: GET http://127.0.0.1:7860/api/health -> confirms version and ) Tj
+1 0 0 1 72 664 Tm
+(llama_server URL) Tj
+1 0 0 1 72 650 Tm
+(- Model check \(optional\): POST http://127.0.0.1:8081/v1/completions -> ) Tj
+1 0 0 1 72 636 Tm
+(verifies model responds) Tj
+1 0 0 1 72 622 Tm
+(- End-to-end: open http://127.0.0.1:7860/, Start stream -> see tokens form a ) Tj
+1 0 0 1 72 608 Tm
+(response) Tj
+1 0 0 1 72 594 Tm
+() Tj
+1 0 0 1 72 580 Tm
+(What This Means \(Current State\)) Tj
+1 0 0 1 72 566 Tm
+(- You now have a working local stack:) Tj
+1 0 0 1 72 552 Tm
+(  1\) llama-cpp server hosting a GGUF model \(MythoMax\) with an OpenAI-style API) Tj
+1 0 0 1 72 538 Tm
+(  2\) FastAPI backend that converts chat messages to a prompt and streams ) Tj
+1 0 0 1 72 524 Tm
+(tokens via SSE) Tj
+1 0 0 1 72 510 Tm
+(  3\) A small web page that sends requests and renders tokens cleanly) Tj
+1 0 0 1 72 496 Tm
+(- This is a minimal, extensible foundation for your own Web UI \(themes, ) Tj
+1 0 0 1 72 482 Tm
+(history, settings, etc.\).) Tj
+1 0 0 1 72 468 Tm
+() Tj
+1 0 0 1 72 454 Tm
+(Immediate Next Steps \(Recommended\)) Tj
+1 0 0 1 72 440 Tm
+(- Switch to /v1/chat/completions + proper chat_format \(e.g., chatml\) to handle) Tj
+1 0 0 1 72 426 Tm
+( roles natively.) Tj
+1 0 0 1 72 412 Tm
+(- Add UI controls \(temperature, top_p, max_tokens\), theme picker, message ) Tj
+1 0 0 1 72 398 Tm
+(bubbles, and a stop/resume UX.) Tj
+1 0 0 1 72 384 Tm
+(- Persist chat history locally \(JSON or SQLite\) with session IDs.) Tj
+1 0 0 1 72 370 Tm
+(- Add a config panel to change LLAMA_SERVER and prepare for TryCloudflare ) Tj
+1 0 0 1 72 356 Tm
+(tunneling later.) Tj
+1 0 0 1 72 342 Tm
+() Tj
+1 0 0 1 72 328 Tm
+(Operational Tips) Tj
+1 0 0 1 72 314 Tm
+(- Start order: \(1\) model server on 8081 -> \(2\) backend on 7860 -> \(3\) browser ) Tj
+1 0 0 1 72 300 Tm
+(page.) Tj
+1 0 0 1 72 286 Tm
+(- Hard refresh \(Ctrl+F5\) after backend changes.) Tj
+1 0 0 1 72 272 Tm
+(- If streaming fails, check both consoles for the last errors; most issues are) Tj
+1 0 0 1 72 258 Tm
+( missing packages or wrong port.) Tj
+1 0 0 1 72 244 Tm
+() Tj
+ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2 >>
+endobj
+7 0 obj
+<< /Type /Catalog /Pages 6 0 R >>
+endobj
+8 0 obj
+<< /Title (WebUI MVP - Build Outline) /Author (OurWebUi Project) /Producer (ChatGPT) /CreationDate (D:20251010081337Z) >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000003272 00000 n 
+0000003398 00000 n 
+0000005663 00000 n 
+0000005789 00000 n 
+0000005854 00000 n 
+0000005903 00000 n 
+trailer
+<< /Size 9 /Root 7 0 R /Info 8 0 R >>
+startxref
+6040
+%%EOF

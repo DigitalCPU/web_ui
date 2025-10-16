@@ -1,0 +1,13 @@
+body {
+  background: #111;
+  color: #eee;
+  font-family: Consolas, monospace;
+  padding: 20px;
+}
+#container { max-width: 700px; margin: auto; }
+#chatLog { border: 1px solid #333; padding: 10px; height: 400px; overflow-y: auto; margin: 10px 0; }
+.user { color: #66c2ff; }
+.ai { color: #aaff66; }
+input { width: 80%; padding: 8px; background: #222; color: #fff; border: 1px solid #333; }
+button { padding: 8px 16px; background: #444; color: #fff; border: none; cursor: pointer; }
+select { background: #222; color: #fff; border: 1px solid #333; padding: 5px; }

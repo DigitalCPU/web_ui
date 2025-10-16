@@ -1,0 +1,128 @@
+CycloNex Offline AI — Roadmap for Building a Self-Learning GGUF Model
+===================================================================
+
+Objective:
+-----------
+Create a small, self-contained AI model that communicates naturally and learns incrementally by asking questions, storing user responses, and refining itself over time. The goal is curiosity-driven, offline growth — not massive pretrained knowledge.
+
+------------------------------------------------------------
+PHASE 1 — Base Model Setup
+------------------------------------------------------------
+1. Choose a small open model as your seed:
+   - TinyLlama 1.1B Instruct
+   - Phi-1.5 (Microsoft, reasoning-focused)
+   - Mistral 7B Instruct (for higher quality)
+   These give you grammar and logic without huge compute.
+
+2. Tools to install:
+   - Python 3.11+
+   - PyTorch (CUDA or CPU build)
+   - HuggingFace Transformers + PEFT (for LoRA)
+   - Text Generation WebUI or LM Studio for testing
+   - llama.cpp + convert-llama-weights-to-gguf.py for quantization
+
+3. Confirm you can load the model locally and run inference.
+   Example:
+   ```bash
+   python server.py --model TinyLlama-1.1B-Instruct
+   ```
+
+------------------------------------------------------------
+PHASE 2 — Curiosity & Conversation Loop
+------------------------------------------------------------
+Create a Python script that runs an ongoing conversation loop.
+
+Example logic:
+```python
+from your_model_wrapper import Model
+from memory_store import save_pair, recall_related
+
+model = Model('tinyllama')
+history = []
+
+while True:
+    user = input("You: ")
+    response = model.chat(history + [("user", user)])
+    print("AI:", response)
+    history.append(("user", user))
+    history.append(("ai", response))
+
+    # If AI expresses uncertainty or curiosity
+    if "?" not in user and should_ask_question(response):
+        ai_question = model.ask_for_clarification(response)
+        print("AI asks:", ai_question)
+        user_answer = input("You: ")
+        save_pair(ai_question, user_answer)
+        history.append(("user", user_answer))
+```
+
+The idea: the AI *asks back* to fill its gaps.
+
+------------------------------------------------------------
+PHASE 3 — Memory & Knowledge Storage
+------------------------------------------------------------
+1. Start with simple JSON memory:
+   ```json
+   [{"question": "What is CycloNex?", "answer": "A private AI project"}]
+   ```
+2. Later, migrate to SQLite + embeddings:
+   - Use `sentence-transformers` to vectorize stored data.
+   - Retrieve the top 5 most relevant memories before each new chat.
+3. This memory is local and acts as the AI's evolving “knowledge.”
+
+------------------------------------------------------------
+PHASE 4 — Incremental Learning (Finetuning)
+------------------------------------------------------------
+1. Collect conversational Q&A data in instruction format:
+   ```json
+   {"instruction": "What is CycloNex?", "output": "A private AI project"}
+   ```
+2. Every few weeks, finetune your base model with this data:
+   ```bash
+   accelerate launch train_lora.py --model TinyLlama --dataset ./memory.json --output_dir ./trained
+   ```
+3. Convert trained weights to GGUF:
+   ```bash
+   python convert-hf-to-gguf.py ./trained ./tinyllama-learned.gguf --q4_k_m
+   ```
+
+------------------------------------------------------------
+PHASE 5 — Behavioral Refinement
+------------------------------------------------------------
+Add layers of personality and motivation through prompts or reward:
+   - Reward curiosity: +1 for each valid question asked.
+   - Penalize repetition or irrelevant answers.
+   - Add “personality states” as embeddings (e.g., confident, analytical).
+
+------------------------------------------------------------
+PHASE 6 — Interface Integration
+------------------------------------------------------------
+Integrate into your WebUI:
+   - Load memory before each /api/chat/sse call.
+   - Let the model access and update its local database.
+   - Optionally, show its current “knowledge graph” visually.
+
+------------------------------------------------------------
+PHASE 7 — Long-Term Self-Expansion
+------------------------------------------------------------
+Future possibilities:
+   - Autonomous data gathering from offline text folders.
+   - Personal LoRA merges for specific subjects (e.g., lasers, art).
+   - Synthetic self-dialogue loops to explore reasoning branches.
+   - Hierarchical memory: short-term, long-term, meta-memory.
+
+------------------------------------------------------------
+Tools & Resources
+------------------------------------------------------------
+- PEFT / LoRA: https://github.com/huggingface/peft
+- llama.cpp GGUF Conversion: https://github.com/ggerganov/llama.cpp
+- ChromaDB for memory: https://github.com/chroma-core/chroma
+- Sentence-Transformers: https://www.sbert.net/
+
+------------------------------------------------------------
+Outcome
+------------------------------------------------------------
+A small, growing AI that evolves through dialogue and memory —
+not pretraining on the internet, but *living and learning* through conversation.
+
+End of Roadmap.

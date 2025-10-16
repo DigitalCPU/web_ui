@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OurWebUI – Minimal Chat</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header><h1>Chat Interface</h1></header>
+  <main>
+    <div id="toolbar">
+      <span id="status">Ready</span>
+      <div class="spacer"></div>
+      <button id="clearBtn" title="Clear chat history">Clear</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div id="composer">
+      <input id="input" type="text" placeholder="Type your message..." autocomplete="off" />
+      <button id="sendBtn">Send</button>
+    </div>
+  </main>
+  <script src="./script.js"></script>
+</body>
+</html>
